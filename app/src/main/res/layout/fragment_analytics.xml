@@ -53,7 +53,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-bold"
-                    android:text="Analytics"
+                    android:text="Big Data Analytics"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold"
@@ -92,6 +92,43 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
             </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- Big Data Real-Time Telemetry Engine Banner -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="9dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="9dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="⚡ Municipal Big Data Pipeline: Live Spatial Telemetry"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_match_percent"
+                    android:fontFamily="sans-serif-bold"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
+                    android:text="LIVE"
+                    android:textColor="#0D9488"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <!-- Timeframe Filter Dropdown Card: [Calendar] Last 30 days [v] -->
             <LinearLayout
@@ -626,7 +663,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-bold"
                             android:letterSpacing="0.04"
-                            android:text="GEOGRAPHIC REPORT MAP"
+                            android:text="SPATIAL BIG DATA &amp; CLUSTERING"
                             android:textColor="#8A9BA8"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -637,7 +674,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:fontFamily="sans-serif-medium"
-                            android:text="Sri Lanka (Live Pinned Reports)"
+                            android:text="Sri Lanka (Live Hotspot Clustering &amp; Risk Index)"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp" />
                     </LinearLayout>
