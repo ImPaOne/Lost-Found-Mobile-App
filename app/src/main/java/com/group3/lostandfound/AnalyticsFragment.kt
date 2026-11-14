@@ -709,19 +709,26 @@ private fun exportAnalyticsReport() {
 
     // Build the report content using the current analytics summary.
     val exportText = buildString {
-        appendLine("=== FOUNDLY ANALYTICS SUMMARY REPORT ===")
+        appendLine("=== MUNICIPAL BIG DATA ANALYTICS & SPATIAL INTELLIGENCE REPORT ===")
+        appendLine("Authority: Smart City Municipal Council Lost Property Division")
         appendLine("Generated: ${java.util.Date()}")
-        appendLine("Timeframe: ${textSelectedTimeframe.text}")
+        appendLine("Timeframe Window: ${textSelectedTimeframe.text}")
+        appendLine("Telemetry Pipeline: Real-Time Stream Active")
         appendLine("----------------------------------------")
-        appendLine("Total Community Reports: ${currentSummary.totalReports}")
-        appendLine("Resolved Cases: ${currentSummary.resolvedReports} ($resolutionPercent% Resolution Rate)")
-        appendLine("Active Searches: ${currentSummary.totalReports - currentSummary.resolvedReports}")
-        appendLine("Flagged Moderation Items: ${currentSummary.flaggedItemsCount}")
-        appendLine("Registered Community Users: ${currentSummary.userCount}")
+        appendLine("Total Ingested Telemetry Reports: ${currentSummary.totalReports}")
+        appendLine("Reclaimed & Resolved Cases: ${currentSummary.resolvedReports} ($resolutionPercent% Recovery Velocity)")
+        appendLine("Active Spatial Cluster Searches: ${currentSummary.totalReports - currentSummary.resolvedReports}")
+        appendLine("Flagged Moderation Telemetry: ${currentSummary.flaggedItemsCount}")
+        appendLine("Registered Municipal Citizen Nodes: ${currentSummary.userCount}")
+        appendLine("----------------------------------------")
+        appendLine("District Spatial Resolution Velocity:")
+        appendLine("• Colombo Municipal Area: ${currentSummary.colomboStats.second}/${currentSummary.colomboStats.first} resolved")
+        appendLine("• Kandy Municipal Area: ${currentSummary.kandyStats.second}/${currentSummary.kandyStats.first} resolved")
+        appendLine("• Galle Municipal Area: ${currentSummary.galleStats.second}/${currentSummary.galleStats.first} resolved")
         appendLine("----------------------------------------")
 
         // Add the report count for each category.
-        appendLine("Reports by Category:")
+        appendLine("Category Frequency Distribution:")
         currentSummary.categoryDistribution.forEach { (cat, count) ->
             appendLine("- $cat: $count")
         }
@@ -732,7 +739,7 @@ private fun exportAnalyticsReport() {
     // Create an intent for sharing the report as plain text.
     val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(android.content.Intent.EXTRA_SUBJECT, "Foundly Analytics Report")
+        putExtra(android.content.Intent.EXTRA_SUBJECT, "Foundly Municipal Big Data Analytics Report")
         putExtra(android.content.Intent.EXTRA_TEXT, exportText)
     }
 
