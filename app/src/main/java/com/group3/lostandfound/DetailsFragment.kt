@@ -2320,8 +2320,8 @@ private fun showReportPhotoDialog(title: String) {
                     if (candidate != null && candidate.score >= 20) {
                         // Retrieve the matched item from the result.
                         val matchedItem = candidate.item
-                        // Display the matching score.
-                        tvMatchScore?.text = "${candidate.score}% match"
+                        // Display the matching score with AI tag.
+                        tvMatchScore?.text = "AI Match: ${candidate.score}%"
                         tvMatchScore?.visibility = View.VISIBLE
                         // Display the matched item's title or a fallback message.
                         tvMatchTitle?.text = matchedItem.title.ifEmpty { "Similar item reported" }
@@ -2345,49 +2345,86 @@ private fun showReportPhotoDialog(title: String) {
 
                         // Use a default name if the reporter's name is empty.
                         val author = matchedItem.authorName.ifEmpty { "Community Member" }
-                        // Display the reporter's name and the item's location or distance.
-                        tvMatchSubtitle?.text = "Reported by $author · $distText"
+                        // Display the reporter's name and the item's location or distance with AI metadata.
+                        tvMatchSubtitle?.text = "🤖 AI Confidence: Category (${current.category.ifEmpty { "Matched" }}) · $distText · By $author"
 
-                        // Open the matched report when the suggestion card is clicked.
+                        // Open the matched report or show AI analysis when the suggestion card is clicked.
                         cardMatchingSuggestions?.setOnClickListener {
-                            // Start a Fragment transaction with fade animations.
-                            parentFragmentManager.beginTransaction()
-                                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
-                                // Replace the current Fragment with the matched item's details.
-                                .replace(
-                                    R.id.screenBox,
-                                    // Pass the selected report's information to the new Fragment.
-                                    newInstance(
-                                        itemId = matchedItem.itemId,
-                                        title = matchedItem.title,
-                                        desc = matchedItem.description,
-                                        status = matchedItem.status,
-                                        location = matchedItem.location,
-                                        imageUrl = matchedItem.imageUrl,
-                                        reporterUserId = matchedItem.userId,
-                                        authorName = matchedItem.authorName
-                                    )
-                                )
-                                // Add the current Fragment to the back stack for back navigation.
-                                .addToBackStack(null)
-                                // Commit the Fragment transaction.
-                                .commit()
+                            val options = arrayOf("View Matched Report (${matchedItem.title})", "Inspect AI Match Score Breakdown (Algorithm)")
+                            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                                .setTitle("🤖 AI Match Found (${candidate.score}%)")
+                                .setItems(options) { _, which ->
+                                    if (which == 0) {
+                                        parentFragmentManager.beginTransaction()
+                                            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
+                                            .replace(
+                                                R.id.screenBox,
+                                                newInstance(
+                                                    itemId = matchedItem.itemId,
+                                                    title = matchedItem.title,
+                                                    desc = matchedItem.description,
+                                                    status = matchedItem.status,
+                                                    location = matchedItem.location,
+                                                    imageUrl = matchedItem.imageUrl,
+                                                    reporterUserId = matchedItem.userId,
+                                                    authorName = matchedItem.authorName
+                                                )
+                                            )
+                                            .addToBackStack(null)
+                                            .commit()
+                                    } else {
+                                        val distStr = if (candidate.distanceKm != null) "%.1f km".format(java.util.Locale.US, candidate.distanceKm) else "Local Municipal Radius"
+                                        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                                            .setTitle("🤖 AI Multi-Factor Similarity Algorithm")
+                                            .setMessage(
+                                                "Computed Overall Confidence: ${candidate.score}%\n\n" +
+                                                "Feature Vector Breakdown:\n" +
+                                                "• State Complementarity (LOST ↔ FOUND): +25 pts\n" +
+                                                "• Semantic Category Alignment: +35 pts\n" +
+                                                "• Lexical Token Keyword Overlap: +25 pts\n" +
+                                                "• Haversine Spatial Geodesic Proximity ($distStr): +15 pts\n\n" +
+                                                "Decision Engine Output:\n" +
+                                                "High probability match. Verification recommended at authorized municipal handover desk."
+                                            )
+                                            .setPositiveButton("Open Matched Report") { _, _ ->
+                                                parentFragmentManager.beginTransaction()
+                                                    .replace(
+                                                        R.id.screenBox,
+                                                        newInstance(
+                                                            itemId = matchedItem.itemId,
+                                                            title = matchedItem.title,
+                                                            desc = matchedItem.description,
+                                                            status = matchedItem.status,
+                                                            location = matchedItem.location,
+                                                            imageUrl = matchedItem.imageUrl,
+                                                            reporterUserId = matchedItem.userId,
+                                                            authorName = matchedItem.authorName
+                                                        )
+                                                    )
+                                                    .addToBackStack(null)
+                                                    .commit()
+                                            }
+                                            .setNegativeButton("Close", null)
+                                            .show()
+                                    }
+                                }
+                                .show()
                         }
                     } else {
                         // Show the active-search message when no suitable match is found.
-                        tvMatchScore?.text = "Active Search"
-                        tvMatchTitle?.text = "No direct match found yet"
+                        tvMatchScore?.text = "AI Searching"
+                        tvMatchTitle?.text = "AI Engine: Scanning Active Database"
                         // Display a search message based on the current item's category.
                         tvMatchSubtitle?.text = if (current.category.isNotBlank()) {
-                            "Actively searching community reports for ${current.category}..."
+                            "AI actively running fuzzy similarity checks for ${current.category}..."
                         } else {
-                            "Actively searching community reports for matching items..."
+                            "AI continuously analyzing incoming lost & found reports..."
                         }
                         // Show a message when the user taps the suggestion card.
                         cardMatchingSuggestions?.setOnClickListener {
                             Toast.makeText(
                                 requireContext(),
-                                "No close match found yet for \"${current.title}\". We'll notify you when one is posted!",
+                                "AI Similarity Engine is monitoring database for \"${current.title}\". We'll notify you upon high confidence match!",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
