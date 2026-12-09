@@ -33,6 +33,7 @@ class LoginFragment : Fragment() {
     private lateinit var rememberMeCheck: CheckBox
     private lateinit var forgotPasswordBtn: TextView
     private lateinit var loginBtn: TextView
+    private lateinit var emailLinkLoginBtn: TextView
     private lateinit var signUpRow: View
 
     private var isPasswordVisible = false
@@ -67,6 +68,7 @@ class LoginFragment : Fragment() {
         rememberMeCheck = view.findViewById(R.id.checkRememberMe)
         forgotPasswordBtn = view.findViewById(R.id.btnForgotPassword)
         loginBtn = view.findViewById(R.id.btnLogin)
+        emailLinkLoginBtn = view.findViewById(R.id.btnEmailLinkLogin)
         signUpRow = view.findViewById(R.id.rowSignUp)
 
         // Restore saved preference
@@ -152,6 +154,28 @@ class LoginFragment : Fragment() {
                 return@setOnClickListener
             }
             authViewModel.sendPasswordReset(email)
+        }
+
+        emailLinkLoginBtn.setOnClickListener {
+            val email = emailInput.text.toString().trim()
+            if (email.isEmpty()) {
+                emailInput.error = "Enter your email to receive a sign-in link"
+                emailInput.requestFocus()
+                return@setOnClickListener
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                emailInput.error = "Please enter a valid email address"
+                emailInput.requestFocus()
+                return@setOnClickListener
+            }
+
+            // Persist email locally so we can complete sign-in securely without embedding email in the URL
+            requireContext().getSharedPreferences("findit_prefs", android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putString("pending_email_for_link", email)
+                .apply()
+
+            authViewModel.sendEmailSignInLink(email)
         }
 
         signUpRow.setOnClickListener {
@@ -244,6 +268,35 @@ class LoginFragment : Fragment() {
                         authViewModel.resetPasswordResetState()
                     }
                     else -> {}
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            authViewModel.emailLinkSendState.collect { state ->
+                when (state) {
+                    is AuthUiState.Loading -> {
+                        emailLinkLoginBtn.isEnabled = false
+                        emailLinkLoginBtn.text = "Sending sign-in link..."
+                    }
+                    is AuthUiState.Success -> {
+                        emailLinkLoginBtn.isEnabled = true
+                        emailLinkLoginBtn.text = "Sign in with Email Link (No Password)"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
+                        authViewModel.resetEmailLinkSendState()
+                    }
+                    is AuthUiState.Error -> {
+                        emailLinkLoginBtn.isEnabled = true
+                        emailLinkLoginBtn.text = "Sign in with Email Link (No Password)"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
+                        authViewModel.resetEmailLinkSendState()
+                    }
+                    is AuthUiState.Idle -> {
+                        emailLinkLoginBtn.isEnabled = true
+                        emailLinkLoginBtn.text = "Sign in with Email Link (No Password)"
+                    }
                 }
             }
         }

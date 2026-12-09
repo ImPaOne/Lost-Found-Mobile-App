@@ -1,5 +1,6 @@
 package com.group3.lostandfound.repository
 
+import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -262,6 +263,68 @@ class AuthRepository(
             ResultState.Success(Unit)
         } catch (e: Exception) {
             ResultState.Error(e.localizedMessage ?: "Failed to send password reset email.")
+        }
+    }
+
+    /**
+     * Sends a passwordless sign-in link to the user's email using Firebase Hosting.
+     */
+    suspend fun sendSignInLinkToEmail(email: String): ResultState<Unit> {
+        val cleanEmail = email.trim().lowercase()
+        return try {
+            val actionCodeSettings = ActionCodeSettings.newBuilder()
+                .setUrl("https://lost-and-found-9-10-11-15.firebaseapp.com/finishSignUp")
+                .setHandleCodeInApp(true)
+                .setAndroidPackageName(
+                    "com.group3.lostandfound",
+                    true,
+                    null
+                )
+                .build()
+
+            auth.sendSignInLinkToEmail(cleanEmail, actionCodeSettings).await()
+            ResultState.Success(Unit)
+        } catch (e: Exception) {
+            ResultState.Error(e.localizedMessage ?: "Failed to send sign-in link to $cleanEmail.")
+        }
+    }
+
+    /**
+     * Completes passwordless sign-in from an incoming email link and ensures a user profile exists.
+     */
+    suspend fun signInWithEmailLink(email: String, emailLink: String): ResultState<Boolean> {
+        val cleanEmail = email.trim().lowercase()
+        return try {
+            if (!auth.isSignInWithEmailLink(emailLink)) {
+                return ResultState.Error("Invalid or expired sign-in link.")
+            }
+
+            val result = auth.signInWithEmailLink(cleanEmail, emailLink).await()
+            val uid = result.user?.uid ?: return ResultState.Error("Authentication succeeded but UID is missing.")
+            FirebaseManager.customUid = uid
+            FirebaseManager.customEmail = cleanEmail
+
+            val usersRef = database.getReference("users")
+            val userSnap = usersRef.child(uid).get().await()
+            if (!userSnap.exists()) {
+                val defaultName = cleanEmail.substringBefore("@").replaceFirstChar { it.uppercase() }
+                val newUserMap = mapOf(
+                    "uid" to uid,
+                    "email" to cleanEmail,
+                    "fullName" to defaultName,
+                    "displayName" to defaultName,
+                    "role" to if (cleanEmail == "admin@gmail.com") "ADMIN" else "USER",
+                    "isBanned" to false,
+                    "createdAt" to System.currentTimeMillis()
+                )
+                usersRef.child(uid).setValue(newUserMap).await()
+            }
+
+            val role = userSnap.child("role").getValue(String::class.java) ?: "USER"
+            val isAdmin = role.equals("ADMIN", ignoreCase = true) || cleanEmail == "admin@gmail.com"
+            ResultState.Success(isAdmin)
+        } catch (e: Exception) {
+            ResultState.Error(e.localizedMessage ?: "Failed to sign in with email link.")
         }
     }
 

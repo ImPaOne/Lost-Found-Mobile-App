@@ -585,8 +585,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="sans-serif-bold"
-                        android:text="MATCHING SUGGESTIONS"
-                        android:textColor="#94A3B8"
+                        android:text="🤖 AI MATCHING ENGINE"
+                        android:textColor="#0D9488"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -601,7 +601,7 @@
                         android:paddingTop="2dp"
                         android:paddingEnd="10dp"
                         android:paddingBottom="2dp"
-                        android:text="Scanning..."
+                        android:text="AI Analyzing..."
                         android:textColor="#0D9488"
                         android:textSize="11sp"
                         android:textStyle="bold" />

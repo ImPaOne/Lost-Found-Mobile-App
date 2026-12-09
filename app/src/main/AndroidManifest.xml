@@ -72,6 +72,16 @@
                     android:host="foundly.app"
                     android:pathPrefix="/item" />
             </intent-filter>
+            <!-- Firebase Email Link (Passwordless) Auth via Firebase Hosting -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="lost-and-found-9-10-11-15.firebaseapp.com"
+                    android:pathPrefix="/__/auth/links" />
+            </intent-filter>
         </activity>
 
         <provider

@@ -249,6 +249,22 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
+                <!-- Passwordless Email Link Sign-In Button -->
+                <TextView
+                    android:id="@+id/btnEmailLinkLogin"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_search_box"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
+                    android:gravity="center"
+                    android:text="Sign in with Email Link (No Password)"
+                    android:textColor="#0B283A"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
                 <!-- Footer: Don't have an account? Sign Up -->
                 <LinearLayout
                     android:id="@+id/rowSignUp"
