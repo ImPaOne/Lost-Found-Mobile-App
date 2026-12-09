@@ -80,11 +80,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="lost-and-found-9-10-11-15.firebaseapp.com"
+                    android:host="lost-and-found-9beb1.firebaseapp.com"
                     android:pathPrefix="/__/auth/links" />
                 <data
                     android:scheme="https"
-                    android:host="lost-and-found-9-10-11-15.firebaseapp.com"
+                    android:host="lost-and-found-9beb1.firebaseapp.com"
                     android:pathPrefix="/finishSignUp" />
             </intent-filter>
         </activity>

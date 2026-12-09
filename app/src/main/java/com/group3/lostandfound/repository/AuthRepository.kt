@@ -307,7 +307,7 @@ class AuthRepository(
         val cleanEmail = email.trim().lowercase()
         return try {
             val actionCodeSettings = ActionCodeSettings.newBuilder()
-                .setUrl("https://lost-and-found-9-10-11-15.firebaseapp.com/finishSignUp")
+                .setUrl("https://lost-and-found-9beb1.firebaseapp.com/finishSignUp")
                 .setHandleCodeInApp(true)
                 .setAndroidPackageName(
                     "com.group3.lostandfound",
