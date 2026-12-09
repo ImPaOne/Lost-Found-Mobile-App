@@ -9,7 +9,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.auth.FirebaseAuth
+import com.group3.lostandfound.repository.AuthRepository
 import com.group3.lostandfound.service.FCMService
+import com.group3.lostandfound.util.ModernToast
+import kotlinx.coroutines.launch
 
 /**
  * MainActivity serves as the main activity container hosting the app screen fragments.
@@ -101,6 +106,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleDeepLinkOrNotification(intent: Intent?) {
         val uri = intent?.data
+        val emailLink = uri?.toString().orEmpty()
+        val auth = FirebaseAuth.getInstance()
+        if (emailLink.isNotEmpty() && auth.isSignInWithEmailLink(emailLink)) {
+            handleEmailLinkSignIn(emailLink)
+            return
+        }
+
         var targetItemId = intent?.getStringExtra("item_id") ?: intent?.getStringExtra("itemId") ?: ""
         if (uri != null) {
             val paramId = uri.getQueryParameter("id") ?: uri.getQueryParameter("itemId")
@@ -124,6 +136,78 @@ class MainActivity : AppCompatActivity() {
                 .replace(R.id.screenBox, DetailsFragment.newInstance(itemId = targetItemId))
                 .addToBackStack(null)
                 .commit()
+        }
+    }
+
+    private fun handleEmailLinkSignIn(emailLink: String) {
+        val prefs = getSharedPreferences("findit_prefs", MODE_PRIVATE)
+        val storedEmail = prefs.getString("pending_email_for_link", "")?.trim().orEmpty()
+        if (storedEmail.isNotEmpty()) {
+            completeEmailLinkSignIn(storedEmail, emailLink)
+        } else {
+            // Security requirement: confirm email when link is opened on a different device
+            val emailInput = android.widget.EditText(this).apply {
+                hint = "Enter your email address"
+                inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                setPadding(48, 32, 48, 24)
+            }
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Confirm Your Email")
+                .setMessage("Please enter the email address you used to request this sign-in link.")
+                .setView(emailInput)
+                .setCancelable(false)
+                .setPositiveButton("Continue") { _, _ ->
+                    val entered = emailInput.text.toString().trim()
+                    if (entered.isNotEmpty()) {
+                        completeEmailLinkSignIn(entered, emailLink)
+                    } else {
+                        Toast.makeText(this, "Email address is required to complete sign-in.", Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+    }
+
+    private fun completeEmailLinkSignIn(email: String, emailLink: String) {
+        lifecycleScope.launch {
+            val repo = AuthRepository()
+            when (val result = repo.signInWithEmailLink(email, emailLink)) {
+                is ResultState.Success -> {
+                    val isAdmin = result.data
+                    val uid = repo.currentUid
+                    getSharedPreferences("findit_prefs", MODE_PRIVATE)
+                        .edit()
+                        .remove("pending_email_for_link")
+                        .putBoolean("is_logged_in", true)
+                        .putBoolean("is_admin", isAdmin)
+                        .putString("user_uid", uid)
+                        .putString("saved_email", email)
+                        .putBoolean("onboarding_completed", true)
+                        .apply()
+
+                    FirebaseManager.customUid = uid
+                    FirebaseManager.customEmail = email
+                    FCMService.syncUserToken(this@MainActivity)
+                    setupIncomingMessageNotifications()
+
+                    ModernToast.show(
+                        this@MainActivity,
+                        "Signed in via Email Link as $email"
+                    )
+
+                    supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                    val destination = if (isAdmin) AdminFragment.newInstance() else HomeFragment.newInstance()
+                    supportFragmentManager.beginTransaction()
+                        .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                        .replace(R.id.screenBox, destination)
+                        .commit()
+                }
+                is ResultState.Error -> {
+                    Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+                is ResultState.Loading -> {}
+            }
         }
     }
 
