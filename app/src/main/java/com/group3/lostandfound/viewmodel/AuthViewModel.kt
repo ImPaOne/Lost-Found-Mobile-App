@@ -26,6 +26,9 @@ class AuthViewModel(
     private val _resetPasswordState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
     val resetPasswordState: StateFlow<AuthUiState> = _resetPasswordState.asStateFlow()
 
+    private val _emailLinkSendState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
+    val emailLinkSendState: StateFlow<AuthUiState> = _emailLinkSendState.asStateFlow()
+
     val isUserLoggedIn: Boolean
         get() = authRepository.isUserLoggedIn
 
@@ -102,5 +105,29 @@ class AuthViewModel(
 
     fun resetPasswordResetState() {
         _resetPasswordState.value = AuthUiState.Idle
+    }
+
+    fun sendEmailSignInLink(email: String) {
+        _emailLinkSendState.value = AuthUiState.Loading
+        viewModelScope.launch {
+            when (val result = authRepository.sendSignInLinkToEmail(email)) {
+                is ResultState.Success -> {
+                    _emailLinkSendState.value = AuthUiState.Success(
+                        isAdmin = false,
+                        message = "Sign-in link sent to $email. Open the link on this device to log in."
+                    )
+                }
+                is ResultState.Error -> {
+                    _emailLinkSendState.value = AuthUiState.Error(result.message)
+                }
+                is ResultState.Loading -> {
+                    _emailLinkSendState.value = AuthUiState.Loading
+                }
+            }
+        }
+    }
+
+    fun resetEmailLinkSendState() {
+        _emailLinkSendState.value = AuthUiState.Idle
     }
 }
