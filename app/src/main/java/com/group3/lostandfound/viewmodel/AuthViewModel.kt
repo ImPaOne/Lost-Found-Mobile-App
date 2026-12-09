@@ -1,6 +1,7 @@
 package com.group3.lostandfound.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.group3.lostandfound.ResultState
 import com.group3.lostandfound.model.AuthUiState
@@ -13,9 +14,9 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel managing authentication state for Login, SignUp, and Password Reset screens.
  */
-class AuthViewModel(
-    private val authRepository: AuthRepository = AuthRepository()
-) : ViewModel() {
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val authRepository: AuthRepository = AuthRepository(application.applicationContext)
 
     private val _loginState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
     val loginState: StateFlow<AuthUiState> = _loginState.asStateFlow()

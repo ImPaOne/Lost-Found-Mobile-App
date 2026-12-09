@@ -44,21 +44,8 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
         setupDoubleTapBackToHome()
 
-        // Request runtime notification permission on Android 13+ (API 33+)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
-            }
-        }
-
         // Initialize notification channel with Apple-like sound & vibration
         FCMService.createNotificationChannel(this)
-
-        // Sync FCM device token to /users/{uid}/fcmToken
-        FCMService.syncUserToken(this)
-
-        // Seed default live Firebase items and admin credentials if empty
-        FirebaseManager.seedDefaultDataIfEmpty()
 
         val prefs = getSharedPreferences("findit_prefs", MODE_PRIVATE)
         val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
@@ -72,8 +59,12 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("is_logged_in", false).apply()
         }
 
-        // Set up real-time incoming message notification listener AFTER user credentials are restored
-        setupIncomingMessageNotifications()
+        if (isLoggedIn) {
+            // Sync FCM device token, seed defaults, and attach listeners only for authenticated sessions
+            FCMService.syncUserToken(this)
+            FirebaseManager.seedDefaultDataIfEmpty()
+            setupIncomingMessageNotifications()
+        }
         checkAndPromptPermissions()
 
         if (savedInstanceState == null) {
@@ -108,7 +99,12 @@ class MainActivity : AppCompatActivity() {
         val uri = intent?.data
         val emailLink = uri?.toString().orEmpty()
         val auth = FirebaseAuth.getInstance()
-        if (emailLink.isNotEmpty() && auth.isSignInWithEmailLink(emailLink)) {
+        val isEmailLink = try {
+            emailLink.isNotEmpty() && auth.isSignInWithEmailLink(emailLink)
+        } catch (_: Exception) {
+            false
+        }
+        if (isEmailLink) {
             handleEmailLinkSignIn(emailLink)
             return
         }
@@ -171,7 +167,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun completeEmailLinkSignIn(email: String, emailLink: String) {
         lifecycleScope.launch {
-            val repo = AuthRepository()
+            val repo = AuthRepository(this@MainActivity)
             when (val result = repo.signInWithEmailLink(email, emailLink)) {
                 is ResultState.Success -> {
                     val isAdmin = result.data
@@ -214,26 +210,8 @@ class MainActivity : AppCompatActivity() {
     private fun checkAndPromptPermissions() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
+                androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
             }
-        }
-
-        val prefs = getSharedPreferences("findit_prefs", MODE_PRIVATE)
-        val promptedOverlay = prefs.getBoolean("prompted_overlay_permission", false)
-        if (!android.provider.Settings.canDrawOverlays(this) && !promptedOverlay) {
-            prefs.edit().putBoolean("prompted_overlay_permission", true).apply()
-            androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Background Alerts & Overlay")
-                .setMessage("To receive alerts and notifications when Foundly is closed, please grant 'Draw over other apps' permission.")
-                .setPositiveButton("Enable") { _, _ ->
-                    val intent = Intent(
-                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        android.net.Uri.parse("package:$packageName")
-                    )
-                    startActivity(intent)
-                }
-                .setNegativeButton("Later", null)
-                .show()
         }
     }
 

@@ -212,6 +212,9 @@ class LoginFragment : Fragment() {
                             .putBoolean("onboarding_completed", true)
                             .apply()
 
+                        FCMService.syncUserToken(safeCtx)
+                        FirebaseManager.seedDefaultDataIfEmpty()
+
                         FCMService.triggerPushNotification(
                             safeCtx,
                             if (isExplicitAdmin) "Admin Session Active" else "Account Login Successful",
@@ -245,7 +248,6 @@ class LoginFragment : Fragment() {
 
                         val safeCtx = context ?: return@collect
                         ModernToast.show(safeCtx, state.message, view)
-                        Toast.makeText(safeCtx, state.message, Toast.LENGTH_LONG).show()
                         authViewModel.resetLoginState()
                     }
                     is AuthUiState.Idle -> {
@@ -259,15 +261,28 @@ class LoginFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             authViewModel.resetPasswordState.collect { state ->
                 when (state) {
+                    is AuthUiState.Loading -> {
+                        forgotPasswordBtn.isEnabled = false
+                        forgotPasswordBtn.text = "Sending..."
+                    }
                     is AuthUiState.Success -> {
-                        Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        forgotPasswordBtn.isEnabled = true
+                        forgotPasswordBtn.text = "Forgot Password?"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
                         authViewModel.resetPasswordResetState()
                     }
                     is AuthUiState.Error -> {
-                        Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        forgotPasswordBtn.isEnabled = true
+                        forgotPasswordBtn.text = "Forgot Password?"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
                         authViewModel.resetPasswordResetState()
                     }
-                    else -> {}
+                    is AuthUiState.Idle -> {
+                        forgotPasswordBtn.isEnabled = true
+                        forgotPasswordBtn.text = "Forgot Password?"
+                    }
                 }
             }
         }

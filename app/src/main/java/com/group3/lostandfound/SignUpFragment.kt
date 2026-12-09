@@ -38,6 +38,7 @@ class SignUpFragment : Fragment() {
     private lateinit var btnToggleConfirmPassword: ImageView
     private lateinit var checkTerms: CheckBox
     private lateinit var btnCreateAccount: TextView
+    private lateinit var btnEmailLinkSignUp: TextView
     private lateinit var rowLogin: View
 
     private var isPasswordVisible = false
@@ -78,10 +79,15 @@ class SignUpFragment : Fragment() {
         btnToggleConfirmPassword = view.findViewById(R.id.btnToggleConfirmPassword)
         checkTerms = view.findViewById(R.id.checkTerms)
         btnCreateAccount = view.findViewById(R.id.btnCreateAccount)
+        btnEmailLinkSignUp = view.findViewById(R.id.btnEmailLinkSignUp)
         rowLogin = view.findViewById(R.id.rowLogin)
 
         val textTerms = view.findViewById<TextView>(R.id.textTerms)
-        val termsHtml = "I agree to the <b><font color='#003049'>Terms of Service</font></b> and <b><font color='#003049'>Privacy Policy</font></b>"
+        val linkColorHex = String.format(
+            "#%06X",
+            0xFFFFFF and androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_primary)
+        )
+        val termsHtml = "I agree to the <b><font color='$linkColorHex'>Terms of Service</font></b> and <b><font color='$linkColorHex'>Privacy Policy</font></b>"
         textTerms.text = android.text.Html.fromHtml(termsHtml, android.text.Html.FROM_HTML_MODE_LEGACY)
         textTerms.setOnClickListener {
             checkTerms.isChecked = !checkTerms.isChecked
@@ -200,13 +206,38 @@ class SignUpFragment : Fragment() {
             }
 
             if (!checkTerms.isChecked) {
-                Toast.makeText(requireContext(), "Please agree to the Terms of Service to create an account", Toast.LENGTH_SHORT).show()
+                ModernToast.show(requireContext(), "Please agree to the Terms of Service to create an account", view)
                 return@setOnClickListener
             }
 
             btnCreateAccount.isEnabled = false
             btnCreateAccount.text = "Creating account..."
             authViewModel.signUp(name, email, phone, nic, password)
+        }
+
+        btnEmailLinkSignUp.setOnClickListener {
+            val email = inputEmail.text.toString().trim()
+            if (email.isEmpty()) {
+                inputEmail.error = "Enter your email to receive a sign-up link"
+                inputEmail.requestFocus()
+                return@setOnClickListener
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                inputEmail.error = "Please enter a valid email address"
+                inputEmail.requestFocus()
+                return@setOnClickListener
+            }
+            if (!checkTerms.isChecked) {
+                ModernToast.show(requireContext(), "Please agree to the Terms of Service first", view)
+                return@setOnClickListener
+            }
+
+            requireContext().getSharedPreferences("findit_prefs", android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putString("pending_email_for_link", email)
+                .apply()
+
+            authViewModel.sendEmailSignInLink(email)
         }
     }
 
@@ -234,6 +265,9 @@ class SignUpFragment : Fragment() {
                             .putBoolean("onboarding_completed", true)
                             .apply()
 
+                        FCMService.syncUserToken(safeCtx)
+                        FirebaseManager.seedDefaultDataIfEmpty()
+
                         FCMService.triggerPushNotification(
                             safeCtx,
                             "Account Registered",
@@ -251,6 +285,7 @@ class SignUpFragment : Fragment() {
                         )
 
                         if (isAdded) {
+                            parentFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                             parentFragmentManager.beginTransaction()
                                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                                 .replace(R.id.screenBox, HomeFragment.newInstance())
@@ -264,12 +299,40 @@ class SignUpFragment : Fragment() {
 
                         val safeCtx = context ?: return@collect
                         ModernToast.show(safeCtx, state.message, view)
-                        Toast.makeText(safeCtx, state.message, Toast.LENGTH_LONG).show()
                         authViewModel.resetSignUpState()
                     }
                     is AuthUiState.Idle -> {
                         btnCreateAccount.isEnabled = true
                         btnCreateAccount.text = "Create Account"
+                    }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            authViewModel.emailLinkSendState.collect { state ->
+                when (state) {
+                    is AuthUiState.Loading -> {
+                        btnEmailLinkSignUp.isEnabled = false
+                        btnEmailLinkSignUp.text = "Sending sign-up link..."
+                    }
+                    is AuthUiState.Success -> {
+                        btnEmailLinkSignUp.isEnabled = true
+                        btnEmailLinkSignUp.text = "Sign up with Email Link (No Password)"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
+                        authViewModel.resetEmailLinkSendState()
+                    }
+                    is AuthUiState.Error -> {
+                        btnEmailLinkSignUp.isEnabled = true
+                        btnEmailLinkSignUp.text = "Sign up with Email Link (No Password)"
+                        val safeCtx = context ?: return@collect
+                        ModernToast.show(safeCtx, state.message, view)
+                        authViewModel.resetEmailLinkSendState()
+                    }
+                    is AuthUiState.Idle -> {
+                        btnEmailLinkSignUp.isEnabled = true
+                        btnEmailLinkSignUp.text = "Sign up with Email Link (No Password)"
                     }
                 }
             }

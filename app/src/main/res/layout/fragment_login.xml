@@ -87,7 +87,7 @@
                         android:layout_marginTop="12dp"
                         android:fontFamily="sans-serif-bold"
                         android:text="Foundly"
-                        android:textColor="#0B283A"
+                        android:textColor="@color/text_primary"
                         android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -110,7 +110,7 @@
                     android:layout_marginTop="12dp"
                     android:fontFamily="sans-serif-black"
                     android:text="Welcome back"
-                    android:textColor="#0B283A"
+                    android:textColor="@color/text_primary"
                     android:textSize="28sp"
                     android:textStyle="bold" />
 
@@ -120,17 +120,17 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="sans-serif"
                     android:text="Sign in to continue finding what matters."
-                    android:textColor="#718292"
+                    android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
-                <!-- Email or phone Label -->
+                <!-- Email Label -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="28dp"
                     android:fontFamily="sans-serif-bold"
-                    android:text="Email or phone"
-                    android:textColor="#0B283A"
+                    android:text="Email address"
+                    android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -140,15 +140,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_search_box"
+                    android:background="@drawable/bg_input_box_rounded"
                     android:fontFamily="sans-serif"
                     android:hint="nadeesha@email.com"
+                    android:imeOptions="actionNext"
                     android:importantForAutofill="no"
                     android:inputType="textEmailAddress"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:textColor="#0B283A"
-                    android:textColorHint="#94A3B8"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_hint"
                     android:textSize="15sp" />
 
                 <!-- Password Label -->
@@ -158,7 +159,7 @@
                     android:layout_marginTop="18dp"
                     android:fontFamily="sans-serif-bold"
                     android:text="Password"
-                    android:textColor="#0B283A"
+                    android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -167,7 +168,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_search_box">
+                    android:background="@drawable/bg_input_box_rounded">
 
                     <EditText
                         android:id="@+id/inputPassword"
@@ -177,12 +178,13 @@
                         android:background="@null"
                         android:fontFamily="sans-serif"
                         android:hint="••••••••"
+                        android:imeOptions="actionDone"
                         android:importantForAutofill="no"
                         android:inputType="textPassword"
                         android:paddingStart="16dp"
                         android:paddingEnd="8dp"
-                        android:textColor="#0B283A"
-                        android:textColorHint="#94A3B8"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_hint"
                         android:textSize="15sp" />
 
                     <ImageView
@@ -196,7 +198,7 @@
                         android:contentDescription="Toggle password visibility"
                         android:focusable="true"
                         android:src="@drawable/ic_eye"
-                        app:tint="#718292" />
+                        app:tint="@color/text_hint" />
                 </RelativeLayout>
 
                 <!-- Options Row: Remember Me & Forgot Password -->
@@ -211,10 +213,10 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:buttonTint="#94A3B8"
+                        android:buttonTint="@color/text_hint"
                         android:fontFamily="sans-serif"
                         android:text="Remember me"
-                        android:textColor="#718292"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
                     <TextView
@@ -227,7 +229,7 @@
                         android:focusable="true"
                         android:fontFamily="sans-serif-bold"
                         android:text="Forgot Password?"
-                        android:textColor="#0B283A"
+                        android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -249,19 +251,49 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
+                <!-- Divider -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/component_stroke" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:text="or"
+                        android:textColor="@color/text_muted"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/component_stroke" />
+                </LinearLayout>
+
                 <!-- Passwordless Email Link Sign-In Button -->
                 <TextView
                     android:id="@+id/btnEmailLinkLogin"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_search_box"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_input_box_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:fontFamily="sans-serif-bold"
                     android:gravity="center"
                     android:text="Sign in with Email Link (No Password)"
-                    android:textColor="#0B283A"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -283,7 +315,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif"
                         android:text="Don't have an account? "
-                        android:textColor="#718292"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
                     <TextView
